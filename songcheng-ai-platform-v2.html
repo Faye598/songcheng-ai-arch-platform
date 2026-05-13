@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宋城演艺 AI 管理平台 V2.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d1117;font-family:"Noto Sans SC","PingFang SC",-apple-system,sans-serif;color:#fff;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:36px 28px}
+
+/* Header */
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px}
+.hdr-title{font-size:26px;font-weight:700;letter-spacing:1px;background:linear-gradient(135deg,#e94560,#0f3460,#2ecc71);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-sub{font-size:13px;color:rgba(255,255,255,.45);margin-top:6px}
+.hdr-btns{display:flex;gap:8px;flex-wrap:wrap}
+.hdr-btn{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#fff;font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s}
+.hdr-btn.active{background:rgba(255,255,255,.12)}
+.hdr-btn.report-active{border-color:rgba(243,156,18,.5);background:rgba(243,156,18,.15);color:#f39c12}
+
+/* Tabs */
+.tabs{display:flex;gap:0;margin-top:18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.tab{padding:8px 20px;font-size:13px;font-weight:400;color:rgba(255,255,255,.4);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit;transition:all .2s}
+.tab.active{font-weight:600;color:#fff;border-bottom-color:#e94560}
+
+/* Legend */
+.legend{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap;margin-bottom:28px}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:9px;height:9px;border-radius:3px}
+.legend-label{font-size:11px;color:rgba(255,255,255,.5)}
+.legend-badge{font-size:9px;padding:1px 6px;border-radius:8px;color:#fff;font-weight:700}
+
+/* Dual platform banner */
+.dual-banner{display:flex;gap:12px;margin-bottom:16px}
+.dual-card{flex:1;padding:14px 20px;border-radius:12px;position:relative;overflow:hidden}
+.dual-card .accent-bar{position:absolute;top:0;left:0;width:4px;height:100%}
+.dual-card h2{font-size:15px;font-weight:700;margin-bottom:4px;padding-left:8px}
+.dual-card p{font-size:11px;color:rgba(255,255,255,.5);padding-left:8px;line-height:1.6}
+.dual-connector{display:flex;justify-content:center;margin-bottom:8px}
+.dual-connector span{font-size:11px;color:rgba(255,255,255,.35);padding:4px 16px;border-radius:20px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.1)}
+
+/* Layers */
+.layer{border-radius:14px;padding:18px 22px;position:relative;margin-right:20px}
+.layer.new-layer::before{content:'新增层级';position:absolute;top:-9px;left:18px;background:#e94560;color:#fff;font-size:9px;font-weight:700;padding:2px 9px;border-radius:10px}
+.layer-title{font-size:16px;font-weight:700;letter-spacing:.8px}
+.layer-subtitle{font-size:11.5px;color:rgba(255,255,255,.4);margin-top:3px}
+.layer-subtitle.italic{font-style:italic}
+
+/* Gateway */
+.gateway{background:linear-gradient(90deg,rgba(83,52,131,.2),rgba(123,45,142,.35),rgba(83,52,131,.2));border:1px solid rgba(123,45,142,.4);border-radius:10px;padding:12px 20px;text-align:center;margin-right:20px}
+.gateway-title{font-weight:700;font-size:13px;letter-spacing:2px;color:rgba(255,255,255,.85)}
+.gateway-sub{font-size:11px;color:rgba(255,255,255,.4);margin-left:14px}
+
+/* Modules */
+.modules{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.module{flex:1 1 200px;min-width:170px;padding:14px 16px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);cursor:default;transition:all .25s ease;position:relative}
+.module:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+.module-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.module-name{color:#fff;font-weight:600;font-size:13.5px;letter-spacing:.3px}
+.module-phase{font-size:9px;padding:1px 5px;border-radius:5px;font-weight:600}
+.module-deploy{font-size:9px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-family:monospace;display:none}
+.show-deploy .module-deploy{display:inline}
+.module-desc{color:rgba(255,255,255,.5);font-size:11.5px;line-height:1.5}
+.module-badge{position:absolute;top:-8px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;color:#fff}
+.badge-new{background:#e94560}
+.badge-report{background:#f39c12;display:none}
+.show-report .badge-report{display:inline}
+.module-report-tip{margin-top:8px;padding:8px 10px;border-radius:6px;background:rgba(243,156,18,.12);border:1px solid rgba(243,156,18,.3);font-size:11px;color:#f39c12;line-height:1.5;display:none}
+
+/* Sub groups */
+.sub-group{margin-bottom:14px}
+.sub-group:last-child{margin-bottom:0}
+.sub-group-name{font-size:11.5px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.sub-group-bar{width:3px;height:13px;border-radius:2px}
+
+/* Arrow */
+.arrow-wrap{display:flex;justify-content:center;padding:5px 0}
+.arrow-wrap svg{width:20px;height:16px}
+
+/* Governance sidebar */
+.gov-sidebar{position:absolute;right:-18px;top:0;bottom:200px;width:34px;display:flex;flex-direction:column;align-items:center;z-index:10}
+.gov-label{writing-mode:vertical-rl;text-orientation:mixed;background:linear-gradient(180deg,#533483,#7B2D8E 50%,#533483);padding:20px 7px;border-radius:0 10px 10px 0;font-size:11.5px;font-weight:600;letter-spacing:3px;color:rgba(255,255,255,.85);height:100%;display:flex;align-items:center;justify-content:center;box-shadow:2px 0 20px rgba(83,52,131,.3)}
+
+/* Governance cards */
+.gov-cards{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;margin-right:20px}
+.gov-card{flex:1 1 200px;padding:11px 14px;border-radius:10px;background:linear-gradient(135deg,rgba(83,52,131,.12),rgba(123,45,142,.08));border:1px solid rgba(123,45,142,.25)}
+.gov-card-name{color:#BB86FC;font-weight:600;font-size:12.5px;margin-bottom:3px}
+.gov-card-desc{color:rgba(255,255,255,.4);font-size:10.5px}
+
+/* Deploy section */
+.deploy-section{margin-top:22px;padding:18px 22px;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);margin-right:20px}
+.deploy-title{font-size:13px;font-weight:600;color:rgba(255,255,255,.65);margin-bottom:12px;letter-spacing:1px}
+.deploy-row{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap}
+.deploy-node{text-align:center;padding:10px 24px;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid rgba(255,255,255,.08);min-width:170px}
+.deploy-icon{font-size:20px;margin-bottom:4px}
+.deploy-name{font-weight:600;font-size:12.5px;margin-bottom:3px}
+.deploy-desc{font-size:10.5px;color:rgba(255,255,255,.4)}
+.deploy-arrow{padding:0 6px;color:rgba(255,255,255,.25);font-size:18px}
+
+/* Footer */
+.footer{margin-top:20px;padding:14px 18px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);margin-right:20px}
+.footer p{font-size:11.5px;color:rgba(255,255,255,.4);line-height:1.8}
+.footer strong{color:rgba(255,255,255,.55)}
+.footer .sig{font-size:10px;color:rgba(255,255,255,.25);margin-top:8px}
+
+/* Mapping table */
+.mapping-wrap{max-width:1100px;margin:0 auto}
+.mapping-card{padding:24px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.mapping-card h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.mapping-card .desc{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:20px}
+.mapping-header{display:grid;grid-template-columns:200px 1fr 200px;gap:1px;padding:10px 16px;background:rgba(255,255,255,.08);border-radius:8px 8px 0 0;font-weight:600;font-size:12px;color:rgba(255,255,255,.7)}
+.mapping-row{display:grid;grid-template-columns:200px 1fr 200px;gap:1px;padding:9px 16px;font-size:12px;color:rgba(255,255,255,.6);align-items:center}
+.mapping-row:nth-child(even){background:rgba(255,255,255,.02)}
+.mapping-row:nth-child(odd){background:rgba(255,255,255,.04)}
+.mapping-row:last-child{border-radius:0 0 8px 8px}
+.mapping-row .module-col{color:rgba(255,255,255,.75)}
+.mapping-phase{font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600;display:inline-block}
+
+/* Content panels */
+.panel{display:none}
+.panel.active{display:block}
+
+@media(max-width:768px){
+  .dual-banner{flex-direction:column}
+  .mapping-header,.mapping-row{grid-template-columns:1fr;gap:4px}
+  .gov-sidebar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- Header -->
+  <div class="hdr-row">
+    <div>
+      <div class="hdr-title">宋城演艺 AI 管理平台 V2.0</div>
+      <div class="hdr-sub">30年运营经验标准化 · 算法化 · 智能化 —— 基于2025年年报战略对齐</div>
+    </div>
+    <div class="hdr-btns">
+      <button class="hdr-btn" id="btn-deploy" onclick="toggleDeploy()">部署位置</button>
+      <button class="hdr-btn" id="btn-report" onclick="toggleReport()">年报对照</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tab-arch" onclick="switchTab('arch')">架构总览</button>
+    <button class="tab" id="tab-mapping" onclick="switchTab('mapping')">年报映射表</button>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#E74C3C"></div><span class="legend-label">P0 优先落地</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#F39C12"></div><span class="legend-label">P1 第二阶段</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3498DB"></div><span class="legend-label">P2 探索储备</span></div>
+    <div class="legend-item"><span class="legend-badge" style="background:#e94560">新增</span><span class="legend-label">V2.0新增</span></div>
+    <div class="legend-item" id="legend-report" style="display:none"><span class="legend-badge" style="background:#f39c12">年报</span><span class="legend-label">年报提及（悬停查看详情）</span></div>
+  </div>
+
+  <!-- ============ ARCH PANEL ============ -->
+  <div class="panel active" id="panel-arch" style="position:relative">
+
+    <!-- Governance sidebar -->
+    <div class="gov-sidebar"><div class="gov-label">治理与运维（横切面）</div></div>
+
+    <!-- Dual platform banner -->
+    <div class="dual-banner">
+      <div class="dual-card" style="background:linear-gradient(135deg,#0f3460,#1a1a2e);border:1px solid rgba(15,52,96,.6)">
+        <div class="accent-bar" style="background:#e94560"></div>
+        <h2>AI 管理中台</h2>
+        <p>30年运营经验 → 标准化 → 算法化 → 智能化<br>"一竿子插到底"的高效管控 · 支撑全景区复制</p>
+      </div>
+      <div class="dual-card" style="background:linear-gradient(135deg,#1e3a2f,#16213e);border:1px solid rgba(39,174,96,.3)">
+        <div class="accent-bar" style="background:#2ecc71"></div>
+        <h2>AI 艺术中央厨房</h2>
+        <p>AI赋能剧目创作 · 舞台设计 · 演出编排 · 内容迭代<br>多剧目并行研发 · 品质统一 · 快速迭代</p>
+      </div>
+    </div>
+    <div class="dual-connector"><span>▼ 两大平台共享底层架构 ▼</span></div>
+
+    <!-- Layer 1: 接入与交互层 -->
+    <div class="layer new-layer" style="background:#1a1a2e;border:1px solid rgba(233,69,96,.25)">
+      <div class="layer-title">接入与交互层</div>
+      <div class="layer-subtitle">统一入口 · 多端适配 · 角色分流</div>
+      <div class="modules" id="modules-access"></div>
+    </div>
+
+    <div class="arrow-wrap"><svg viewBox="0 0 20 16"><path d="M10 0L10 10M5 7L10 12L15 7" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/></svg></div>
+
+    <!-- Layer 2: 业务应用层 -->
+    <div class="layer" style="background:#16213e;border:1px solid rgba(15,52,96,.4)">
+      <div class="layer-title">业务应用层</div>
+      <div class="layer-subtitle">七大业务域 · 覆盖景区全价值链</div>
+      <div class="modules" id="modules-application"></div>
+    </div>
+
+    <div class="arrow-wrap"><svg viewBox="0 0 20 16"><path d="M10 0L10 10M5 7L10 12L15 7" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/></svg></div>
+
+    <!-- Gateway -->
+    <div class="gateway">
+      <span class="gateway-title">⇅ API网关 / 服务总线</span>
+      <span class="gateway-sub">统一鉴权 · 流量控制 · 服务编排 · 灰度发布 · 多景区路由</span>
+    </div>
+
+    <div class="arrow-wrap"><svg viewBox="0 0 20 16"><path d="M10 0L10 10M5 7L10 12L15 7" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/></svg></div>
+
+    <!-- Layer 3: 能力平台层 -->
+    <div class="layer" style="background:#0a3d62;border:1px solid rgba(27,108,168,.4)">
+      <div class="layer-title">能力平台层</div>
+      <div class="layer-subtitle">AI能力 + 平台能力 + 舞台技术 三轨并行</div>
+      <div id="capability-groups" style="margin-top:14px"></div>
+    </div>
+
+    <div class="arrow-wrap"><svg viewBox="0 0 20 16"><path d="M10 0L10 10M5 7L10 12L15 7" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/></svg></div>
+
+    <!-- Layer 4: 知识底座层 -->
+    <div class="layer" style="background:#1e3a2f;border:1px solid rgba(39,174,96,.25)">
+      <div class="layer-title">知识底座层（核心数据资产）</div>
+      <div class="layer-subtitle italic">"没有公司特有资产，就和裸用模型差不多" —— 夏总</div>
+      <div class="modules" id="modules-knowledge"></div>
+    </div>
+
+    <div class="arrow-wrap"><svg viewBox="0 0 20 16"><path d="M10 0L10 10M5 7L10 12L15 7" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/></svg></div>
+
+    <!-- Layer 5: 数据湖 -->
+    <div class="layer new-layer" style="background:#0d1628;border:1px solid rgba(27,108,168,.3)">
+      <div class="layer-title">数据湖（阿里云 · 湖仓一体）</div>
+      <div class="layer-subtitle">全景区数据统一汇聚 · 原始数据存储与计算</div>
+      <div class="modules" id="modules-datalake"></div>
+    </div>
+
+    <!-- Governance cards -->
+    <div class="gov-cards" id="gov-cards"></div>
+
+    <!-- Deploy section -->
+    <div class="deploy-section">
+      <div class="deploy-title">部署架构：三级部署 · 云边端协同</div>
+      <div class="deploy-row">
+        <div class="deploy-node"><div class="deploy-icon">☁️</div><div class="deploy-name">总部云平台</div><div class="deploy-desc">模型训练 · 知识库 · 全局管理 · 中央厨房</div></div>
+        <div class="deploy-arrow">→</div>
+        <div class="deploy-node"><div class="deploy-icon">🏢</div><div class="deploy-name">景区边缘节点</div><div class="deploy-desc">推理加速 · 实时检测 · 舞台设备控制</div></div>
+        <div class="deploy-arrow">→</div>
+        <div class="deploy-node"><div class="deploy-icon">📱</div><div class="deploy-name">端侧设备</div><div class="deploy-desc">摄像头 · 闸机 · PAD · 舞台传感器</div></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p><strong>建设节奏：</strong>Year 1 → 杭州+三亚标杆验证（P0场景，管理中台MVP）&nbsp;|&nbsp;Year 2 → 平台化+国内景区复制+中央厨房启动&nbsp;|&nbsp;Year 3 → 全球化部署（五大洲 · 多语言 · 合规适配）</p>
+      <p style="margin-top:4px"><strong>年报对齐：</strong>"AI全面赋能全业务数智链条" · "一竿子插到底的高效管控" · "培育一批、升级一批" · 中央厨房模式输出</p>
+      <div class="sig">宋城演艺 · AI管理中心 · 2026年5月 · 基于2025年年度报告战略对齐</div>
+    </div>
+  </div>
+
+  <!-- ============ MAPPING PANEL ============ -->
+  <div class="panel" id="panel-mapping">
+    <div class="mapping-card">
+      <h3>年报战略 → 平台落地 映射表</h3>
+      <p class="desc">基于宋城演艺2025年年度报告，证明架构设计严格对齐集团公开披露的战略方向</p>
+      <div class="mapping-header"><div>年报战略/研发项目</div><div>平台架构对应模块</div><div>落地阶段</div></div>
+      <div id="mapping-rows"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const phases = {P0:{color:"#E74C3C"},P1:{color:"#F39C12"},P2:{color:"#3498DB"}};
+
+const annualReportMap = {
+  "AI艺术品质监场":"年报：AI管理中台——标准化、智能化管控，演出品质统一",
+  "景区安全":"年报：AI管理中台——一竿子插到底的高效管控",
+  "演艺创作辅助":"年报：AI艺术中央厨房——赋能剧目创作、舞台设计、演出编排、内容迭代",
+  "景区运营管理":"年报：30年运营经验标准化、算法化、智能化",
+  "营销与增长":"年报：景区分销一体化中台、智能采购与比价系统",
+  "财务自动化":"年报：多商城库存供货系统、对账结算全链路打通",
+  "舞台IoT与设备联动":"年报：水下定位、气动射箭、断桥拖网、水帘装置、投影光闸",
+  "视觉AI":"年报：舞台投影光闸研发、水帘水幕形状控制",
+  "生成式AI (AIGC)":"年报：AI艺术中央厨房——多剧目并行高效研发",
+  "AR/VR与沉浸式体验":"年报：基于黎苗文化的惊悚类多模态交互、元宇宙数字孪生",
+  "演出标准库":"年报：水下动作精度、气动轨迹参数、投影融合参数、水帘联动参数",
+  "运营管理宝典":"年报：中央厨房模式将成熟剧目与运营方案输出至各地景区",
+};
+
+const accessModules = [
+  {name:"管理驾驶舱",desc:"总部大屏 / 管理层看板 / 数据总览",phase:"P0",deploy:"云"},
+  {name:"移动工作台",desc:"钉钉工作台 · 巡检PAD · 现场终端",phase:"P0",deploy:"端"},
+  {name:"API开放平台",desc:"OTA对接 · 票务系统 · 第三方集成",phase:"P1",deploy:"云"},
+  {name:"消息推送中心",desc:"告警通知 · 工单提醒 · AI日报推送",phase:"P0",deploy:"云"},
+];
+
+const appModules = [
+  {name:"AI艺术品质监场",desc:"节目打分 · 动作/表情/服装/妆面评估 · 演出质量分析",phase:"P0",deploy:"云+边",isNew:true},
+  {name:"景区安全",desc:"密闭场所监测 · 人流预警 · 消防预警 · 设备巡检 · 应急响应",phase:"P0",deploy:"云+边+端",isNew:true},
+  {name:"景区运营管理",desc:"AI巡检 · 工单管理 · 检票 · 排班",phase:"P0",deploy:"云+边+端",hasReport:true},
+  {name:"营销与增长",desc:"AI动态定价 · 竞品分析 · 智能营销 · 分销中台",phase:"P1",deploy:"云",hasReport:true},
+  {name:"财务自动化",desc:"对账 · 退票 · 系统录入 · 发票核验 · 采购比价",phase:"P1",deploy:"云",hasReport:true},
+  {name:"演艺创作辅助",desc:"剧本生成 · 音乐辅助 · 舞美方案 · 编排优化 · 内容迭代",phase:"P2",deploy:"云",isNew:true,hasReport:true},
+  {name:"AR/VR与沉浸式体验",desc:"多模态交互 · 数字孪生 · 跨次元叙事",phase:"P2",deploy:"云+端",isNew:true,hasReport:true},
+];
+
+const capabilityGroups = [
+  {groupName:"AI能力",groupColor:"#2ecc71",modules:[
+    {name:"视觉AI",desc:"人群密度 · 动作识别 · 巡检图像 · OCR · 投影检测",phase:"P0",deploy:"边+端",hasReport:true},
+    {name:"NLP与对话",desc:"智能客服 · 意图识别 · 舆情分析 · 知识问答",phase:"P0",deploy:"云",hasReport:true},
+    {name:"预测预警引擎",desc:"客流预测 · 设备故障预测 · 安全风险预警 · 异常检测",phase:"P0",deploy:"云",isNew:true},
+    {name:"生成式AI (AIGC)",desc:"文本生成 · 图像生成 · 音视频生成 · 剧本辅助",phase:"P1",deploy:"云",isNew:true,hasReport:true},
+  ]},
+  {groupName:"平台能力",groupColor:"#3498db",modules:[
+    {name:"工单与流转引擎",desc:"派发 · 追踪 · SLA · 自动升级",phase:"P0",deploy:"云"},
+    {name:"RPA自动化",desc:"财务录入 · 数据搬运 · 表单 · 对账",phase:"P1",deploy:"云"},
+    {name:"数据服务",desc:"看板 · 报表 · BI · 数据分析",phase:"P0",deploy:"云"},
+  ]},
+  {groupName:"舞台技术能力",groupColor:"#e67e22",isNew:true,modules:[
+    {name:"舞台IoT与设备联动",desc:"水下定位 · 气动控制 · 断桥拖网 · 灯光联动",phase:"P1",deploy:"边+端",isNew:true,hasReport:true},
+    {name:"投影与光效控制",desc:"光闸切换 · 多投影融合 · 水帘投影 · 实时渲染",phase:"P1",deploy:"边",isNew:true,hasReport:true},
+  ]},
+];
+
+const knowledgeModules = [
+  {name:"演出标准库",desc:"动作基线 · 灯光音效参数 · 舞台机械规则 · 水下精度数据 · 气动轨迹参数 · 投影融合参数",phase:"P0",deploy:"云",hasReport:true},
+  {name:"运营管理宝典",desc:"30年SOP · 应急预案 · 决策案例 · 景区复制手册",phase:"P0",deploy:"云",hasReport:true},
+  {name:"创作素材库",desc:"剧本库 · 音乐素材 · 舞美方案 · IP资产 · 演出录像",phase:"P2",deploy:"云",isNew:true},
+  {name:"交互经验库",desc:"人机对话沉淀 · Prompt资产 · 模型调优记录",phase:"P2",deploy:"云"},
+];
+
+const datalakeModules = [
+  {name:"设备接入与数据标准化",desc:"多品牌设备适配（大华/海康等） · 协议转换 · 统一数据格式",phase:"P0",deploy:"边+云",isNew:true},
+  {name:"业务数据湖",desc:"票务 · 财务 · 客流 · 设备 · 舆情 · 分销 · 能耗 · 人事",phase:"P0",deploy:"云"},
+  {name:"数据治理",desc:"元数据管理 · 数据目录 · 质量监控 · 数据资产台账",phase:"P0",deploy:"云",isNew:true},
+];
+
+const governance = [
+  {name:"多租户与景区隔离",desc:"多景区独立空间 · 数据隔离 · 权限体系 · 多语言"},
+  {name:"模型全生命周期",desc:"版本管理 · 效果监控 · A/B测试 · 模型迭代"},
+  {name:"安全与合规",desc:"数据脱敏 · 审计日志 · 等保合规 · 海外数据合规"},
+  {name:"运维与监控",desc:"链路追踪 · 告警 · 容量规划 · 灰度发布"},
+];
+
+const mappingData = [
+  {report:"AI管理中台",module:"整体架构框架",phase:"P0 - 核心",color:"#E74C3C"},
+  {report:"AI管理中台 · 品质管控",module:"业务应用层 → AI艺术品质监场",phase:"P0 - 核心",color:"#E74C3C"},
+  {report:"AI管理中台 · 安全管控",module:"业务应用层 → 景区安全",phase:"P0 - 核心",color:"#E74C3C"},
+  {report:"AI艺术中央厨房",module:"演艺创作辅助 + 创作素材库 + AIGC",phase:"P2 - 储备",color:"#3498DB"},
+  {report:"30年经验标准化",module:"知识底座层 → 运营管理宝典",phase:"P0 - 核心",color:"#E74C3C"},
+  {report:"景区分销一体化中台",module:"业务应用层 → 营销与增长",phase:"P1 - 二期",color:"#F39C12"},
+  {report:"大语言模型智慧问答",module:"能力层 → NLP与对话",phase:"P0 - 核心",color:"#E74C3C"},
+  {report:"多商城库存供货系统",module:"业务应用层 → 营销与增长",phase:"P1 - 二期",color:"#F39C12"},
+  {report:"智能采购与比价",module:"业务应用层 → 财务自动化",phase:"P1 - 二期",color:"#F39C12"},
+  {report:"水下舞台精准定位",module:"能力层 → 舞台IoT与设备联动",phase:"P1 - 二期",color:"#F39C12"},
+  {report:"气动射箭装置控制",module:"能力层 → 舞台IoT与设备联动",phase:"P1 - 二期",color:"#F39C12"},
+  {report:"投影光闸/水帘装置",module:"能力层 → 投影与光效控制",phase:"P1 - 二期",color:"#F39C12"},
+  {report:"AR/VR惊悚多模态",module:"业务应用层 → AR/VR与沉浸式体验",phase:"P2 - 储备",color:"#3498DB"},
+  {report:"元宇宙数字孪生",module:"业务应用层 → AR/VR与沉浸式体验",phase:"P2 - 储备",color:"#3498DB"},
+  {report:"培育一批升级一批",module:"部署架构 → 标杆验证→复制推广",phase:"Year1-3",color:"#9b59b6"},
+  {report:"中央厨房模式输出",module:"知识底座层 → 全部资产库",phase:"Year2-3",color:"#9b59b6"},
+];
+
+// ===== RENDER =====
+function renderModule(mod) {
+  const p = phases[mod.phase];
+  const report = annualReportMap[mod.name];
+  const badgeRight = mod.isNew && mod.hasReport ? 36 : -6;
+  let html = `<div class="module" onmouseenter="showTip(this)" onmouseleave="hideTip(this)" data-report="${report||''}">`;
+  if(mod.isNew) html += `<span class="module-badge badge-new" style="right:${badgeRight}px">新增</span>`;
+  if(mod.hasReport) html += `<span class="module-badge badge-report" style="right:-6px">年报</span>`;
+  html += `<div class="module-header"><span class="module-name">${mod.name}</span><div style="display:flex;gap:5px;align-items:center">`;
+  if(mod.deploy) html += `<span class="module-deploy">${mod.deploy}</span>`;
+  if(p) html += `<span class="module-phase" style="background:${p.color}30;color:${p.color}">${mod.phase}</span>`;
+  html += `</div></div><div class="module-desc">${mod.desc}</div>`;
+  if(report) html += `<div class="module-report-tip">${report}</div>`;
+  html += `</div>`;
+  return html;
+}
+
+function renderModules(containerId, modules) {
+  document.getElementById(containerId).innerHTML = modules.map(renderModule).join('');
+}
+
+function renderCapabilityGroups() {
+  let html = '';
+  capabilityGroups.forEach(g => {
+    html += `<div class="sub-group"><div class="sub-group-name"><div class="sub-group-bar" style="background:${g.groupColor}"></div><span style="color:${g.groupColor}">${g.groupName}</span>`;
+    if(g.isNew) html += `<span class="legend-badge" style="background:#e94560;margin-left:4px">新增</span>`;
+    html += `</div><div class="modules">${g.modules.map(renderModule).join('')}</div></div>`;
+  });
+  document.getElementById('capability-groups').innerHTML = html;
+}
+
+function renderGovernance() {
+  document.getElementById('gov-cards').innerHTML = governance.map(g =>
+    `<div class="gov-card"><div class="gov-card-name">${g.name}</div><div class="gov-card-desc">${g.desc}</div></div>`
+  ).join('');
+}
+
+function renderMapping() {
+  document.getElementById('mapping-rows').innerHTML = mappingData.map(r =>
+    `<div class="mapping-row"><div>${r.report}</div><div class="module-col">${r.module}</div><div><span class="mapping-phase" style="background:${r.color}25;color:${r.color}">${r.phase}</span></div></div>`
+  ).join('');
+}
+
+// Init
+renderModules('modules-access', accessModules);
+renderModules('modules-application', appModules);
+renderCapabilityGroups();
+renderModules('modules-knowledge', knowledgeModules);
+renderModules('modules-datalake', datalakeModules);
+renderGovernance();
+renderMapping();
+
+// ===== INTERACTIONS =====
+let showDeploy = false, showReport = false;
+
+function toggleDeploy() {
+  showDeploy = !showDeploy;
+  document.getElementById('btn-deploy').className = 'hdr-btn' + (showDeploy ? ' active' : '');
+  document.getElementById('btn-deploy').textContent = (showDeploy ? '✓ ' : '') + '部署位置';
+  document.getElementById('app').classList.toggle('show-deploy', showDeploy);
+}
+
+function toggleReport() {
+  showReport = !showReport;
+  const btn = document.getElementById('btn-report');
+  btn.className = 'hdr-btn' + (showReport ? ' report-active' : '');
+  btn.textContent = (showReport ? '✓ ' : '') + '年报对照';
+  document.getElementById('app').classList.toggle('show-report', showReport);
+  document.getElementById('legend-report').style.display = showReport ? 'flex' : 'none';
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-arch').className = 'tab' + (tab === 'arch' ? ' active' : '');
+  document.getElementById('tab-mapping').className = 'tab' + (tab === 'mapping' ? ' active' : '');
+  document.getElementById('panel-arch').className = 'panel' + (tab === 'arch' ? ' active' : '');
+  document.getElementById('panel-mapping').className = 'panel' + (tab === 'mapping' ? ' active' : '');
+}
+
+function showTip(el) {
+  if(!showReport) return;
+  const tip = el.querySelector('.module-report-tip');
+  if(tip) tip.style.display = 'block';
+}
+function hideTip(el) {
+  const tip = el.querySelector('.module-report-tip');
+  if(tip) tip.style.display = 'none';
+}
+</script>
+</body>
+</html>
